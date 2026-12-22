@@ -47,3 +47,5 @@ $$
 e^{j\theta} = cos(\theta) + jsen(\theta) \\
 e^{-j\theta} = cos(\theta) - jsen(\theta)
 $$
+
+Matrix DTFT
