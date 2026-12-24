@@ -11,6 +11,14 @@ gcc yourfile.c -o yourfile
 .\yourfile
 ```
 
+Various files:
+
+```
+gcc -c other_file.c -o other_file.o
+gcc -c yourfile.c -o yourfile.o
+gcc fft.o yourfile.o -o yourfile
+```
+
 ## Debug
 
 ```
