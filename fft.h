@@ -7,14 +7,14 @@
 #define jota I
 
 typedef struct {
-  float t0;
-  float step;
+  double t0;
+  double step;
 } Time;
 
 typedef struct {
   int n_samples;
   Time time;
-  float samples[];
+  double samples[];
 } Signal;
 
 void fourier_transform (Signal* signal, complex freqs[]);

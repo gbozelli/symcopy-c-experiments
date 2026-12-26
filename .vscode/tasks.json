@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "compilar projeto",
+      "type": "process",
+      "command": "gcc",
+      "args": [
+        "-g", "-O0", "-Wall", "-Wextra",
+        "-fsanitize=undefined", "-fsanitize-trap=undefined",
+        "*.c",
+        "-o", "programa.exe",
+        "-lfftw3", "-lm"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": {
+        "owner": "c",
+        "fileLocation": ["autodetect", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.*?):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    },
+    {
+      "label": "compilar arquivo atual",
+      "type": "process",
+      "command": "gcc",
+      "args": [
+        "-g", "-O0", "-Wall", "-Wextra",
+        "-fsanitize=undefined", "-fsanitize-trap=undefined",
+        "${file}",
+        "-o", "${fileDirname}/${fileBasenameNoExtension}.exe",
+        "-lm"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": {
+        "owner": "c",
+        "fileLocation": ["autodetect", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.*?):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    }
+  ]
+}

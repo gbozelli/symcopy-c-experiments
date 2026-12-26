@@ -1,3 +1,4 @@
+#include "fft_w.h"
 #include <fftw3.h>
 
 void compute_fft_from_array(const double *input_array, int n) {

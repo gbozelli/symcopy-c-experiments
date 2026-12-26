@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debugar projeto",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/programa.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "terminal": "integrated",
+      "preLaunchTask": "compilar projeto"
+    },
+    {
+      "name": "Debugar arquivo atual",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${fileDirname}/${fileBasenameNoExtension}.exe",
+      "args": [],
+      "cwd": "${fileDirname}",
+      "terminal": "integrated",
+      "preLaunchTask": "compilar arquivo atual"
+    }
+  ]
+}

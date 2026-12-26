@@ -4,19 +4,20 @@
 #include <complex.h>
 #include <time.h>
 #include "fft.h"
+#include "fft_w.h"
 
-#define pi 3.1415
+#define pi 3.14159265358979323846
 #define jota I
 
-Time* Time_new (float t0, float step) { 
+Time* Time_new (double t0, double step) { 
   Time* time = malloc(sizeof(Time));
   time->t0 = t0;
   time->step = step;
   return time;
 }
 
-Signal* Signal_new (int n_samples, float samples[], Time time) { 
-  Signal* signal = malloc(sizeof(Signal) + n_samples * sizeof(float));
+Signal* Signal_new (int n_samples, double samples[], Time time) { 
+  Signal* signal = malloc(sizeof(Signal) + n_samples * sizeof(double));
   signal->n_samples = n_samples;
   for(int i = 0; i < n_samples; i++)
     signal->samples[i] = samples[i];
@@ -44,7 +45,7 @@ void matrix_DFT(Signal* signal, complex freqs[], complex* K) {
     }
 }
 
-void inverse_fourier_transform(complex freqs[], float samples[], int n_samples) {
+void inverse_fourier_transform(complex freqs[], double samples[], int n_samples) {
   int n = n_samples;
   for(int i = 0; i < n; i++)
     for(int j = 0; j < n; j++)
@@ -59,8 +60,8 @@ void one_layer_FFT(Signal* signal, complex freqs[]) {
     }
 
     int half = N / 2;
-    float *even_samples = malloc(half * sizeof(float));
-    float *odd_samples  = malloc(half * sizeof(float));
+    double *even_samples = malloc(half * sizeof(double));
+    double *odd_samples  = malloc(half * sizeof(double));
 
     for (int i = 0; i < half; i++) {
         even_samples[i] = signal->samples[2 * i];
@@ -97,8 +98,8 @@ void one_layer_FFT_K(Signal* signal, complex freqs[], complex* K_half) {
     }
 
     int half = N / 2;
-    float *even_samples = malloc(half * sizeof(float));
-    float *odd_samples  = malloc(half * sizeof(float));
+    double *even_samples = malloc(half * sizeof(double));
+    double *odd_samples  = malloc(half * sizeof(double));
 
     for (int i = 0; i < half; i++) {
         even_samples[i] = signal->samples[2 * i];
@@ -126,10 +127,39 @@ void one_layer_FFT_K(Signal* signal, complex freqs[], complex* K_half) {
     free(X_even); free(X_odd);
 }
 
+void fft_recursive(const double *x, complex *X, int n, int stride, int layers) {
+    // Caso base: acabaram as camadas ou n é ímpar, faz a DFT normal
+    if (layers == 0 || n % 2 != 0) {
+        for (int k = 0; k < n; k++) {
+            X[k] = 0;
+            for (int j = 0; j < n; j++)
+                X[k] += x[j * stride] * cexp(-jota * 2.0 * pi * k * j / n);
+        }
+        return;
+    }
+
+    int half = n / 2;
+
+    // Pares na primeira metade de X, ímpares na segunda
+    fft_recursive(x,          X,        half, 2 * stride, layers - 1);
+    fft_recursive(x + stride, X + half, half, 2 * stride, layers - 1);
+
+    // Junta as duas metades
+    for (int k = 0; k < half; k++) {
+        complex even = X[k];
+        complex odd  = cexp(-jota * 2.0 * pi * k / n) * X[k + half];
+        X[k]        = even + odd;
+        X[k + half] = even - odd;
+    }
+}
+
+void n_layers_FFT(Signal *signal, complex freqs[], int layers) {
+    fft_recursive(signal->samples, freqs, signal->n_samples, 1, layers);
+}
 
 Signal* upsampling (Signal* signal, int factor) {
   #define new_n (signal->n_samples) * factor
-  float arr[new_n] = {};
+  double arr[new_n] = {};
 
   for (int i = 0; i < new_n; i++) {
     if(i%factor)
@@ -169,7 +199,7 @@ void print_arrayc(complex array[], int size) {
   printf("]");
 }
 
-void print_arrayf(float array[], int size) {
+void print_arrayf(double array[], int size) {
   printf("[");
   for(int i = 0; i < size; i++) {
     printf("%f ,", array[i]);
@@ -192,18 +222,18 @@ void print_test () {
 }
 
 int main() {
-  #define n_samples 4092
+  #define N_SAMPLES 16384
   #define t0 0
   #define step 0.01
   #define factor 2
 
-  float samples[n_samples] = { 0 };
-  float samplesf[n_samples] = { 0 };
-  complex freqs[n_samples] = { 0 };
+  double samples[N_SAMPLES] = { 0 };
+  double samplesf[N_SAMPLES] = { 0 };
+  complex freqs[N_SAMPLES] = { 0 };
   
   Time* time = Time_new(t0, step);
 
-  Signal* signal = Signal_new(n_samples, samples, *time);
+  Signal* signal = Signal_new(N_SAMPLES, samples, *time);
 
   senoid(signal);
   // printf("\na=");
@@ -215,26 +245,39 @@ int main() {
 
   printf("%f ms\n", (end - start)* 1000.0 / CLOCKS_PER_SEC);
   
-  complex* K = create_DFT_matrix(n_samples);
+  complex* K = create_DFT_matrix(N_SAMPLES);
   start = clock();
   matrix_DFT(signal, freqs, K);
   end = clock();
 
   printf("%f ms\n", (end - start)* 1000.0 / CLOCKS_PER_SEC);
 
-  start = clock();
-  one_layer_FFT(signal, freqs);
-  end = clock();
-
-  printf("%f ms\n", (end - start)* 1000.0 / CLOCKS_PER_SEC);
-
-  complex* K_half = create_DFT_matrix(n_samples / 2);
+  complex* K_half = create_DFT_matrix(N_SAMPLES / 2);
 
   start = clock();
   one_layer_FFT_K(signal, freqs, K_half);
   end = clock();
 
   printf("%f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+  start = clock();
+  n_layers_FFT(signal, freqs, 14);
+  end = clock();
+
+  printf("%f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+
+  start = clock();
+
+  double *temp_samples = malloc(signal->n_samples * sizeof(double));
+  for (size_t i = 0; i < signal->n_samples; i++) {
+    temp_samples[i] = (double)signal->samples[i];
+  }
+  compute_fft_from_array(temp_samples, signal->n_samples);
+  end = clock();
+
+  printf("%f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
 
   //inverse_fourier_transform(freqs, samplesf, n_samples);
   //printf("\nb=");

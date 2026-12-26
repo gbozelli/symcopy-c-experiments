@@ -19,11 +19,22 @@ gcc -c yourfile.c -o yourfile.o
 gcc fft.o yourfile.o -o yourfile
 ```
 
+For FFTW:
+
+```powershell
+gcc -g -O0 -Wall -Wextra *.c -o programa.exe -lfftw3 -lm; if ($?) { .\programa.exe }
+```
+
 ## Debug
 
 ```
 gcc -g -O0 -Wall -Wextra main.c -o yourfile.exe
 ```
+
+breakipoint + `F5`
+`F10` -> new line
+`F11` -> function 
+`Shift+F11` leaves function
 
 ## Signal
 
