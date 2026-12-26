@@ -1,2 +1,4 @@
 *.o
 *.exe
+plot.c
+plot.h

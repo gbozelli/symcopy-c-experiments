@@ -38,8 +38,6 @@ breakipoint + `F5`
 
 ## Signal
 
-
-
 ## DTFT
 ref: [notebook](https://github.com/ratt-ru/foi-course/blob/master/2_Mathematical_Groundwork/2_8_the_discrete_fourier_transform.ipynb)
 
@@ -68,3 +66,4 @@ e^{-j\theta} = cos(\theta) - jsen(\theta)
 $$
 
 Matrix DTFT
+
